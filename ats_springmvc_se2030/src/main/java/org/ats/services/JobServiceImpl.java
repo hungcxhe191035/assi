@@ -1,16 +1,19 @@
 package org.ats.services;
 
 import org.ats.dao.JobDao;
-import org.ats.dao.JobDaoImpl;
 import org.ats.entities.Job;
 import org.ats.entities.JobStatus;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class JobServiceImpl implements JobService {
 
-    private JobDao jobDao;  //= new JobDaoImpl(); // IS-A - Down casting
+    private final JobDao jobDao;
 
+    @Autowired
     public JobServiceImpl(JobDao jobDao) {
         this.jobDao = jobDao;
     }
@@ -26,7 +29,8 @@ public class JobServiceImpl implements JobService {
             throw new RuntimeException("Job with title " + job.getTitle() + " already exists.");
         }
 
-        if (job.getSalaryMin().compareTo(job.getSalaryMax()) > 0) {
+        if (job.getSalaryMin() != null && job.getSalaryMax() != null &&
+            job.getSalaryMin().compareTo(job.getSalaryMax()) > 0) {
             throw new RuntimeException("Salary exceeds maximum of salary minimum.");
         }
 
@@ -45,7 +49,7 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public List<Job> findAll() {
-        return List.of();
+        return jobDao.findAll();
     }
 
     @Override

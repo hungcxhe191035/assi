@@ -43,9 +43,11 @@ public class Job extends BaseEntity {
     @Column(name = "utm_medium")
     private String utmMedium;
 
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime deadline;
 
     @Column(name = "published_at")
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime publishedAt;
 
    @OneToMany(mappedBy = "job", cascade = CascadeType.ALL, orphanRemoval = true)

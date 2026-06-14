@@ -1,56 +1,44 @@
 package org.ats.dao;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
 import org.ats.entities.Job;
-import org.ats.utils.DbContext;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
-import org.springframework.context.annotation.Scope;
+import org.hibernate.SessionFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 
+@Repository
+@Transactional
 public class JobDaoImpl implements JobDao {
 
-    private EntityManager entityManager;
+    private final SessionFactory sessionFactory;
 
-    public JobDaoImpl() {
-        entityManager = DbContext.getEntityManager();
+    @Autowired
+    public JobDaoImpl(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
     }
 
     @Override
     public Job createJob(Job job) {
-
-        // Try - resources
-        Transaction tx = null;
-        entityManager = DbContext.getEntityManager();
-
-        try (Session session = entityManager.unwrap(Session.class);) {
-            tx = session.getTransaction();
-
-            tx.begin();
-
-            session.persist(job);
-
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) {
-                tx.rollback();
-            }
-            throw new RuntimeException(e);
-        }
-
+        Session session = sessionFactory.getCurrentSession();
+        session.persist(job);
         return job;
     }
 
     @Override
     public boolean isExisted(String title) {
-        try (Session session = entityManager.unwrap(Session.class);) {
-            TypedQuery<Long> query = session.createQuery("SELECT COUNT(j) FROM Job j " +
-                    "WHERE j.title = :param", Long.class);
-            query.setParameter("param", title);
+        Session session = sessionFactory.getCurrentSession();
+        Long count = session.createQuery("SELECT COUNT(j) FROM Job j WHERE j.title = :param", Long.class)
+                .setParameter("param", title)
+                .uniqueResult();
+        return count != null && count > 0;
+    }
 
-            Long result = query.getSingleResult();
-            return result > 0;
-        }
+    @Override
+    public List<Job> findAll() {
+        Session session = sessionFactory.getCurrentSession();
+        return session.createQuery("FROM Job j ORDER BY j.id DESC", Job.class).getResultList();
     }
 }

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Job</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f8f9fa; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto; }
+        h1 { color: #343a40; margin-top: 0; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #495057; }
+        input[type="text"], input[type="number"], input[type="datetime-local"], textarea { 
+            width: 100%; padding: 10px; box-sizing: border-box; 
+            border: 1px solid #ced4da; border-radius: 4px; font-family: inherit;
+        }
+        input:focus, textarea:focus { border-color: #80bdff; outline: 0; box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25); }
+        .row { display: flex; gap: 20px; }
+        .col { flex: 1; }
+        .actions { margin-top: 30px; display: flex; gap: 10px; }
+        .btn { padding: 10px 20px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; text-align: center; }
+        .btn-primary { background-color: #28a745; color: white; }
+        .btn-primary:hover { background-color: #218838; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-secondary:hover { background-color: #5a6268; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Create New Job</h1>
+        
+        <form th:action="@{/jobs/create}" th:object="${job}" method="post">
+            <div class="form-group">
+                <label for="title">Job Title <span style="color:red">*</span></label>
+                <input type="text" id="title" th:field="*{title}" required placeholder="e.g. Senior Java Developer" />
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" th:field="*{description}" rows="6" placeholder="Enter job responsibilities and requirements..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" th:field="*{location}" placeholder="e.g. Hanoi, Remote" />
+            </div>
+            
+            <div class="row">
+                <div class="form-group col">
+                    <label for="salaryMin">Minimum Salary (USD)</label>
+                    <input type="number" id="salaryMin" th:field="*{salaryMin}" step="100" min="0" placeholder="e.g. 1000" />
+                </div>
+                
+                <div class="form-group col">
+                    <label for="salaryMax">Maximum Salary (USD)</label>
+                    <input type="number" id="salaryMax" th:field="*{salaryMax}" step="100" min="0" placeholder="e.g. 2000" />
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group col">
+                    <label for="deadline">Application Deadline</label>
+                    <input type="datetime-local" id="deadline" th:field="*{deadline}" />
+                </div>
+                <div class="form-group col">
+                    <label for="publishedAt">Publish Date (Optional)</label>
+                    <input type="datetime-local" id="publishedAt" th:field="*{publishedAt}" />
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Save Job</button>
+                <a href="/jobs" th:href="@{/jobs}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
